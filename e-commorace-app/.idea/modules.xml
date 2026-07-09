@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/api-gateway/e-commerce-platform.api-gateway.main.iml" filepath="$PROJECT_DIR$/.idea/modules/api-gateway/e-commerce-platform.api-gateway.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/auth-service/e-commerce-platform.auth-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/auth-service/e-commerce-platform.auth-service.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/cart-service/e-commerce-platform.cart-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/cart-service/e-commerce-platform.cart-service.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/delivery-service/e-commerce-platform.delivery-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/delivery-service/e-commerce-platform.delivery-service.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/inventory-service/e-commerce-platform.inventory-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/inventory-service/e-commerce-platform.inventory-service.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/invoice-service/e-commerce-platform.invoice-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/invoice-service/e-commerce-platform.invoice-service.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/notification-service/e-commerce-platform.notification-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/notification-service/e-commerce-platform.notification-service.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/order-service/e-commerce-platform.order-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/order-service/e-commerce-platform.order-service.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/payment-service/e-commerce-platform.payment-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/payment-service/e-commerce-platform.payment-service.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/user-service/e-commerce-platform.user-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/user-service/e-commerce-platform.user-service.main.iml" />
+    </modules>
+  </component>
+</project>

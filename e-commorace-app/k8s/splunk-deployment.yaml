@@ -1,0 +1,91 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: splunk
+  namespace: e-commerce
+  labels:
+    app: splunk
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: splunk
+  template:
+    metadata:
+      labels:
+        app: splunk
+    spec:
+      containers:
+        - name: splunk
+          image: splunk/splunk:9.1.2
+          ports:
+            - containerPort: 8000
+              name: web
+            - containerPort: 8088
+              name: hec
+          env:
+            - name: SPLUNK_START_ARGS
+              value: "--accept-license"
+            - name: SPLUNK_GENERAL_TERMS
+              value: "--accept-sgt"
+            - name: SPLUNK_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: splunk-secret
+                  key: password
+            - name: SPLUNK_HEC_TOKEN
+              valueFrom:
+                configMapKeyRef:
+                  name: splunk-config
+                  key: SPLUNK_HEC_TOKEN
+          volumeMounts:
+            - name: splunk-defaults
+              mountPath: /tmp/defaults/default.yml
+              subPath: default.yml
+              readOnly: true
+            - name: splunk-var
+              mountPath: /opt/splunk/var
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8000
+            initialDelaySeconds: 180
+            periodSeconds: 30
+            timeoutSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8000
+            initialDelaySeconds: 120
+            periodSeconds: 15
+            timeoutSeconds: 10
+          resources:
+            requests:
+              memory: "2Gi"
+              cpu: "500m"
+            limits:
+              memory: "4Gi"
+              cpu: "2000m"
+      volumes:
+        - name: splunk-defaults
+          configMap:
+            name: splunk-defaults
+        - name: splunk-var
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: splunk
+  namespace: e-commerce
+spec:
+  selector:
+    app: splunk
+  ports:
+    - name: web
+      port: 8000
+      targetPort: 8000
+    - name: hec
+      port: 8088
+      targetPort: 8088
+  type: ClusterIP

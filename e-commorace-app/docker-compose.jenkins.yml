@@ -1,0 +1,30 @@
+# Start Jenkins for local CI/CD — build Docker images and deploy to local Kubernetes.
+# Start:  docker compose -f docker-compose.jenkins.yml up -d --build
+# UI:     http://localhost:8088
+# Pipeline setup: see jenkins/README.md
+# Stop:   docker compose -f docker-compose.jenkins.yml down
+# Logs:   docker compose -f docker-compose.jenkins.yml logs -f jenkins
+
+services:
+  jenkins:
+    build:
+      context: ./docker/jenkins
+      dockerfile: Dockerfile
+    image: e-commerce-jenkins:lts
+    container_name: jenkins
+    ports:
+      - "8088:8080"
+      - "50000:50000"
+    environment:
+      JAVA_OPTS: "-Djenkins.install.runSetupWizard=true"
+      KUBECONFIG: /var/jenkins_home/.kube/config
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - .:/workspace
+      - ./docker/jenkins/kubeconfig:/var/jenkins_home/.kube/config:ro
+    user: root
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:

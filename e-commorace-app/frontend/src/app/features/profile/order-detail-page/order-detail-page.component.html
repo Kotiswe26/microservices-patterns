@@ -1,0 +1,89 @@
+<section class="order-detail">
+  @if (loading()) {
+    <div class="loading-state">
+      <span class="spinner spinner--lg"></span>
+    </div>
+  } @else {
+    @if (display(); as d) {
+      <header class="order-detail__header">
+        <div>
+          <a routerLink="/profile/orders" class="back-link">
+            <ui-icon name="arrow_back" size="sm" />
+            Back to orders
+          </a>
+          <h1 class="order-detail__title">Order {{ d.orderNumber }}</h1>
+          <p class="order-detail__status">Status: {{ d.statusLabel }}</p>
+        </div>
+
+        @if (d.showCancel) {
+          <button type="button" class="btn btn--danger" (click)="cancelOrder()">
+            Cancel order
+          </button>
+        }
+      </header>
+
+      <div class="order-detail__grid">
+        <article class="card detail-panel">
+          <div class="card__header">
+            <h2 class="card__title">Items</h2>
+          </div>
+          <div class="card__body">
+            @for (item of d.items; track item.key) {
+              <div class="detail-row" [class.detail-row--plain]="!item.value">
+                <span>{{ item.text }}</span>
+                @if (item.value) {
+                  <span>{{ item.value }}</span>
+                }
+              </div>
+            }
+            <div class="divider"></div>
+            <div class="detail-row detail-row--total">
+              <span>Total</span>
+              <span>{{ d.total }}</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card detail-panel">
+          <div class="card__header">
+            <h2 class="card__title">Shipping</h2>
+          </div>
+          <div class="card__body">
+            @for (line of d.shippingLines; track $index) {
+              <p [class.detail-muted]="$index === 0 && line === 'Shipping address not available.'">{{ line }}</p>
+            }
+          </div>
+        </article>
+
+        <article class="card detail-panel">
+          <div class="card__header">
+            <h2 class="card__title">Payment</h2>
+          </div>
+          <div class="card__body">
+            @for (line of d.paymentLines; track $index) {
+              <p [class.detail-muted]="$index === 0 && line === 'Payment details pending.'">{{ line }}</p>
+            }
+          </div>
+        </article>
+
+        <article class="card detail-panel">
+          <div class="card__header">
+            <h2 class="card__title">Delivery tracking</h2>
+          </div>
+          <div class="card__body">
+            @for (line of d.deliveryLines; track $index) {
+              <p [class.detail-muted]="$index === 0 && line === 'Shipment not yet created.'">{{ line }}</p>
+            }
+            @if (d.trackingUrl) {
+              <a [href]="d.trackingUrl" target="_blank" rel="noopener" class="order-detail__link">
+                Open tracking link
+              </a>
+            }
+          </div>
+        </article>
+      </div>
+    } @else {
+      <p class="detail-muted">Order not found.</p>
+    }
+  }
+</section>

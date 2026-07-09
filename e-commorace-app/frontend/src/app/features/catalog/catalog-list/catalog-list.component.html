@@ -1,0 +1,64 @@
+<section class="catalog-page">
+  <header class="page-header">
+    <div>
+      <h1>Shop the catalog</h1>
+      <p>{{ totalFiltered() }} products · curated picks with live stock</p>
+    </div>
+  </header>
+
+  <div class="catalog-layout">
+    <app-catalog-filters
+      [filters]="filters()"
+      [categories]="categories()"
+      (filtersChange)="onFiltersChange($event)"
+      (reset)="resetFilters()"
+    />
+
+    <div class="catalog-results">
+      @if (loading() && !products().length) {
+        <div class="loading-state">
+          <span class="spinner spinner--lg"></span>
+        </div>
+      } @else if (error()) {
+        <div class="empty-state">
+          <ui-icon name="error" size="lg" />
+          <p>{{ error() }}</p>
+          <button type="button" class="btn btn--primary" (click)="catalog.loadProducts()">Retry</button>
+        </div>
+      } @else if (!products().length) {
+        <div class="empty-state">
+          <ui-icon name="search_off" size="lg" />
+          <p>No products match your filters.</p>
+          <button type="button" class="btn btn--secondary" (click)="resetFilters()">Clear filters</button>
+        </div>
+      } @else {
+        <div class="product-grid">
+          @for (product of products(); track product.id) {
+            <app-product-card [product]="product" [adding]="addingProductId() === product.id">
+              <button
+                type="button"
+                class="btn btn--primary add-btn"
+                [disabled]="product.availableQuantity <= 0 || addingProductId() === product.id"
+                (click)="addToCart(product.id, $event)"
+              >
+                <ui-icon name="add_shopping_cart" />
+                Add
+              </button>
+            </app-product-card>
+          }
+        </div>
+
+        <div #scrollSentinel class="sentinel"></div>
+
+        @if (hasMore()) {
+          <div class="load-more">
+            <button type="button" class="btn btn--secondary" (click)="loadMore()">
+              <ui-icon name="expand_more" />
+              Load more
+            </button>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,29 @@
+<div class="auth-layout">
+  <aside class="auth-hero" aria-hidden="true">
+    <div class="auth-hero-content">
+      <div class="auth-hero-badge">
+        <ui-icon name="verified" size="sm" />
+        Trusted commerce platform
+      </div>
+      <h1>Shop smarter with CommerceRace</h1>
+      <p>Fast checkout, real-time inventory, and secure account management powered by microservices.</p>
+      <ul class="auth-hero-features">
+        <li><ui-icon name="lock" size="sm" /> OAuth2 secured</li>
+        <li><ui-icon name="local_shipping" size="sm" /> Saga-driven orders</li>
+        <li><ui-icon name="inventory_2" size="sm" /> Live stock updates</li>
+      </ul>
+    </div>
+  </aside>
+
+  <div class="auth-main">
+    <header class="auth-topbar">
+      <a routerLink="/catalog" class="auth-brand">
+        <ui-icon name="shopping_bag" />
+        <span>CommerceRace</span>
+      </a>
+    </header>
+    <div class="auth-form-area">
+      <router-outlet />
+    </div>
+  </div>
+</div>

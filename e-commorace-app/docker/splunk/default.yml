@@ -1,0 +1,23 @@
+# Splunk standalone defaults — mounted at /tmp/defaults/default.yml
+# Docs: https://splunk.github.io/docker-splunk/ADVANCED.html
+splunk:
+  hec:
+    enable: true
+    ssl: false
+    port: 8088
+    token: ecommerce-hec-dev-change-in-prod
+  conf:
+    indexes:
+      ecommerce:
+        homePath: $SPLUNK_DB/ecommerce/db
+        coldPath: $SPLUNK_DB/ecommerce/colddb
+        thawedPath: $SPLUNK_DB/ecommerce/thaweddb
+        maxDataSize: auto
+        maxHotBuckets: 10
+    inputs:
+      http:
+        hec:
+          disabled: false
+          enableSSL: 0
+          port: 8088
+          index: ecommerce

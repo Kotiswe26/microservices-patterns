@@ -1,0 +1,40 @@
+.filters-card {
+  @media (min-width: 1024px) {
+    position: sticky;
+    top: 4.5rem;
+  }
+
+  @media (max-width: 1023px) {
+    margin-bottom: 0.5rem;
+  }
+}
+
+.filters-content {
+  display: grid;
+  gap: 1rem;
+}
+
+.search-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+
+  ui-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-muted);
+    pointer-events: none;
+  }
+
+  .form-input {
+    padding-left: 2.25rem;
+  }
+}
+
+.price-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}

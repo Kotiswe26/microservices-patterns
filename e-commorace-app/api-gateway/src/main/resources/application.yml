@@ -1,0 +1,335 @@
+spring:
+  application:
+    name: api-gateway
+  main:
+    web-application-type: reactive
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 5000
+        response-timeout: 30s
+      discovery:
+        locator:
+          enabled: false
+      default-filters:
+        - name: RequestRateLimiter
+          args:
+            key-resolver: "#{@userKeyResolver}"
+            redis-rate-limiter.replenishRate: 10
+            redis-rate-limiter.burstCapacity: 20
+      routes:
+        - id: user-service
+          uri: http://user-service:8081
+          predicates:
+            - Path=/api/users/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: user-service
+                fallbackUri: forward:/fallback/user-service
+            - name: Retry
+              args:
+                retries: 3
+                statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE
+                methods: GET,POST
+                backoff:
+                  firstBackoff: 10ms
+                  maxBackoff: 50ms
+                  factor: 2
+
+        - id: cart-service
+          uri: http://cart-service:8082
+          predicates:
+            - Path=/api/carts/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: cart-service
+                fallbackUri: forward:/fallback/cart-service
+            - name: Retry
+              args:
+                retries: 3
+                statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE
+                methods: GET,POST,PUT,DELETE
+                backoff:
+                  firstBackoff: 10ms
+                  maxBackoff: 50ms
+                  factor: 2
+
+        - id: order-service
+          uri: http://order-service:8083
+          predicates:
+            - Path=/api/orders/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: order-service
+                fallbackUri: forward:/fallback/order-service
+            - name: Retry
+              args:
+                retries: 3
+                statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE
+                methods: GET,POST,PUT,DELETE
+                backoff:
+                  firstBackoff: 10ms
+                  maxBackoff: 50ms
+                  factor: 2
+
+        - id: payment-service
+          uri: http://payment-service:8084
+          predicates:
+            - Path=/api/payments/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: payment-service
+                fallbackUri: forward:/fallback/payment-service
+            - name: Retry
+              args:
+                retries: 3
+                statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE
+                methods: GET,POST,PUT
+                backoff:
+                  firstBackoff: 10ms
+                  maxBackoff: 50ms
+                  factor: 2
+
+        - id: invoice-service
+          uri: http://invoice-service:8085
+          predicates:
+            - Path=/api/invoices/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: invoice-service
+                fallbackUri: forward:/fallback/invoice-service
+            - name: Retry
+              args:
+                retries: 3
+                statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE
+                methods: GET,POST,PUT
+                backoff:
+                  firstBackoff: 10ms
+                  maxBackoff: 50ms
+                  factor: 2
+
+        - id: inventory-service
+          uri: http://inventory-service:8086
+          predicates:
+            - Path=/api/inventory/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: inventory-service
+                fallbackUri: forward:/fallback/inventory-service
+            - name: Retry
+              args:
+                retries: 3
+                statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE
+                methods: GET,POST,PUT
+                backoff:
+                  firstBackoff: 10ms
+                  maxBackoff: 50ms
+                  factor: 2
+
+        - id: delivery-service
+          uri: http://delivery-service:8087
+          predicates:
+            - Path=/api/delivery/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: delivery-service
+                fallbackUri: forward:/fallback/delivery-service
+            - name: Retry
+              args:
+                retries: 3
+                statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE
+                methods: GET,POST,PUT
+                backoff:
+                  firstBackoff: 10ms
+                  maxBackoff: 50ms
+                  factor: 2
+        - id: auth-service
+          uri: http://auth-service:8090
+          predicates:
+            - Path=/oauth2/**, /login
+
+        - id: auth-api
+          uri: http://auth-service:8090
+          predicates:
+            - Path=/api/auth/**
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # This URL must match the "iss" claim in every JWT.
+          # The gateway fetches the JWKS (public key) from {issuer-uri}/.well-known/jwks.json
+          # and uses it to verify token signatures without calling auth-service per request.
+          issuer-uri: http://auth-service:8090
+
+  redis:
+    host: ${SPRING_DATA_REDIS_HOST:localhost}
+    port: ${SPRING_DATA_REDIS_PORT:6379}
+    timeout: 2000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+
+
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        wait-duration-in-open-state: 5s
+        failure-rate-threshold: 50
+        slow-call-duration-threshold: 10s
+        slow-call-rate-threshold: 100
+    instances:
+      user-service:
+        base-config: default
+      cart-service:
+        base-config: default
+      order-service:
+        base-config: default
+      payment-service:
+        base-config: default
+      invoice-service:
+        base-config: default
+      inventory-service:
+        base-config: default
+      delivery-service:
+        base-config: default
+
+  retry:
+    configs:
+      default:
+        max-attempts: 3
+        wait-duration: 500ms
+        retry-exceptions:
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+        ignore-exceptions:
+          - java.lang.IllegalArgumentException
+    instances:
+      user-service:
+        base-config: default
+      cart-service:
+        base-config: default
+      order-service:
+        base-config: default
+      payment-service:
+        base-config: default
+      invoice-service:
+        base-config: default
+      inventory-service:
+        base-config: default
+      delivery-service:
+        base-config: default
+
+  bulkhead:
+    configs:
+      default:
+        max-concurrent-calls: 10
+        max-wait-duration: 1s
+    instances:
+      user-service:
+        base-config: default
+      cart-service:
+        base-config: default
+      order-service:
+        base-config: default
+      payment-service:
+        base-config: default
+      invoice-service:
+        base-config: default
+      inventory-service:
+        base-config: default
+      delivery-service:
+        base-config: default
+
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 30s
+        cancel-running-future: true
+    instances:
+      user-service:
+        base-config: default
+      cart-service:
+        base-config: default
+      order-service:
+        base-config: default
+      payment-service:
+        base-config: default
+      invoice-service:
+        base-config: default
+      inventory-service:
+        timeout-duration: 30s
+      delivery-service:
+        base-config: default
+      auth-service:
+        base-config: default
+
+  ratelimiter:
+    configs:
+      default:
+        limit-for-period: 10
+        limit-refresh-period: 1s
+        timeout-duration: 0
+    instances:
+      user-service:
+        base-config: default
+      cart-service:
+        base-config: default
+      order-service:
+        base-config: default
+      payment-service:
+        base-config: default
+      invoice-service:
+        base-config: default
+      inventory-service:
+        base-config: default
+      delivery-service:
+        base-config: default
+      auth-service:
+        base-config: default
+
+server:
+  port: 8080
+
+management:
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_ENDPOINT:http://zipkin:9411/api/v2/spans}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,circuitbreakers,circuitbreakerevents
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    export:
+      prometheus:
+        enabled: true
+  tracing:
+    sampling:
+      probability: 1.0
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name},%X{traceId},%X{spanId}]"
+  level:
+    com.key: DEBUG
+    org.springframework.cloud.gateway: DEBUG

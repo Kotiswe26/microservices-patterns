@@ -1,0 +1,71 @@
+<section class="admin-orders">
+  <header class="page-header">
+    <div>
+      <a routerLink="/admin" class="back-link">
+        <ui-icon name="arrow_back" size="sm" />
+        Admin
+      </a>
+      <h1>Order Management</h1>
+      <p>Monitor and manage all customer orders</p>
+    </div>
+    <button type="button" class="btn btn--secondary" (click)="loadOrders()">
+      <ui-icon name="refresh" />
+      Refresh
+    </button>
+  </header>
+
+  <div class="card table-panel">
+    @if (loading()) {
+      <div class="loading-state">
+        <span class="spinner"></span>
+      </div>
+    } @else if (!orders().length) {
+      <div class="empty-state">
+        <ui-icon name="receipt_long" size="lg" />
+        <p>No orders yet.</p>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table admin-table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>User</th>
+              <th>Status</th>
+              <th>Total</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (o of orders(); track o.id) {
+              <tr>
+                <td>{{ o.orderNumber }}</td>
+                <td>#{{ o.userId }}</td>
+                <td>
+                  <span class="status-chip status-{{ o.status.toLowerCase() }}">{{ o.status | orderStatus }}</span>
+                </td>
+                <td>{{ o.totalAmount | currencyFormat }}</td>
+                <td>
+                  <div class="action-row">
+                    <select
+                      class="form-select status-select"
+                      [value]="o.status"
+                      (change)="updateStatus(o, $any($event.target).value)"
+                    >
+                      @for (s of statuses; track s) {
+                        <option [value]="s">{{ s | orderStatus }}</option>
+                      }
+                    </select>
+                    @if (o.status !== 'CANCELLED' && o.status !== 'DELIVERED') {
+                      <button type="button" class="btn btn--danger" (click)="cancel(o)">Cancel</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>

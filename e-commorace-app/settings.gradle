@@ -1,0 +1,13 @@
+rootProject.name = 'e-commerce-platform'
+
+include 'api-gateway'
+include 'user-service'
+include 'cart-service'
+include 'order-service'
+include 'payment-service'
+include 'invoice-service'
+include 'inventory-service'
+include 'delivery-service'
+include 'notification-service'
+
+include 'auth-service'

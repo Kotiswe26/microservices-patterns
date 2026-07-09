@@ -1,0 +1,21 @@
+{
+  "spec": {
+    "template": {
+      "spec": {
+        "securityContext": { "fsGroup": 1000 },
+        "volumes": [
+          { "name": "kafka-data", "emptyDir": {} }
+        ],
+        "containers": [
+          {
+            "name": "kafka",
+            "securityContext": { "runAsUser": 1000 },
+            "volumeMounts": [
+              { "name": "kafka-data", "mountPath": "/var/lib/kafka/data" }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

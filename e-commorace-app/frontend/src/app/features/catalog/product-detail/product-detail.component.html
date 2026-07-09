@@ -1,0 +1,65 @@
+@if (loading()) {
+  <div class="loading-state">
+    <span class="spinner spinner--lg"></span>
+  </div>
+} @else if (!product()) {
+  <div class="empty-state">
+    <ui-icon name="inventory_2" size="lg" />
+    <p>Product not found.</p>
+    <a class="btn btn--primary" routerLink="/catalog">Back to catalog</a>
+  </div>
+} @else {
+  <div class="detail-grid">
+    <div class="detail-visual">
+      <ui-icon name="inventory_2" size="lg" />
+    </div>
+
+    <div class="detail-content">
+      <a routerLink="/catalog" class="back-link">
+        <ui-icon name="arrow_back" size="sm" />
+        Back to catalog
+      </a>
+
+      <h1 class="detail-title">{{ product()!.name }}</h1>
+      <p class="detail-sku">SKU: {{ product()!.sku }}</p>
+
+      @if (product()!.category) {
+        <div class="chip-row detail-chips">
+          <span class="chip">{{ product()!.category }}</span>
+          <span class="status-chip">{{ product()!.status }}</span>
+        </div>
+      }
+
+      <p class="detail-description">
+        {{ product()!.description || 'No description available for this product.' }}
+      </p>
+
+      <div class="detail-pricing">
+        <p class="detail-price">{{ product()!.price | currencyFormat }}</p>
+        <p class="detail-stock">{{ product()!.availableQuantity }} units available</p>
+      </div>
+
+      <div class="qty-row">
+        <button type="button" class="btn btn--icon" (click)="decrement()" [disabled]="quantity() <= 1">
+          <ui-icon name="remove" />
+        </button>
+        <span class="qty-value">{{ quantity() }}</span>
+        <button type="button" class="btn btn--icon" (click)="increment()" [disabled]="quantity() >= product()!.availableQuantity">
+          <ui-icon name="add" />
+        </button>
+      </div>
+
+      <div class="detail-actions">
+        <button
+          type="button"
+          class="btn btn--primary btn--lg"
+          [disabled]="product()!.availableQuantity <= 0 || adding()"
+          (click)="addToCart()"
+        >
+          <ui-icon name="add_shopping_cart" />
+          Add to cart
+        </button>
+      </div>
+    </div>
+  </div>
+}

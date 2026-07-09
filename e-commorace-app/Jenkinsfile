@@ -1,0 +1,165 @@
+pipeline {
+    agent any
+
+    parameters {
+        choice(
+            name: 'DEPLOY_TARGET',
+            choices: ['kind', 'registry', 'build-only'],
+            description: 'kind = load images into local kind cluster + deploy; registry = push to Docker registry + deploy; build-only = compile and image build only'
+        )
+        string(
+            name: 'IMAGE_TAG',
+            defaultValue: '',
+            description: 'Leave empty to use BUILD_NUMBER-GIT_COMMIT (first 7 chars)'
+        )
+        string(
+            name: 'DOCKER_REGISTRY',
+            defaultValue: 'localhost:5000/ecommerce',
+            description: 'Registry prefix for registry mode (no trailing slash)'
+        )
+        booleanParam(
+            name: 'REGISTRY_REQUIRES_LOGIN',
+            defaultValue: false,
+            description: 'Set true when pushing to a registry that needs docker-registry-credentials'
+        )
+        string(
+            name: 'KIND_CLUSTER',
+            defaultValue: 'e-commerce',
+            description: 'kind cluster name (kind mode only)'
+        )
+        string(
+            name: 'KUBE_NAMESPACE',
+            defaultValue: 'e-commerce',
+            description: 'Kubernetes namespace to deploy into'
+        )
+        booleanParam(
+            name: 'RUN_TESTS',
+            defaultValue: true,
+            description: 'Run ./gradlew test before building images'
+        )
+        booleanParam(
+            name: 'RUN_SMOKE_TESTS',
+            defaultValue: true,
+            description: 'Run post-deploy smoke checks (requires DEPLOY_TARGET != build-only)'
+        )
+    }
+
+    options {
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+        timeout(time: 90, unit: 'MINUTES')
+        disableConcurrentBuilds()
+        timestamps()
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+                sh 'chmod +x gradlew scripts/*.sh'
+            }
+        }
+
+        stage('Prepare') {
+            steps {
+                script {
+                    env.GIT_COMMIT_SHORT = sh(returnStdout: true, script: 'git rev-parse --short HEAD').trim()
+                    env.EFFECTIVE_TAG = params.IMAGE_TAG?.trim()
+                        ? params.IMAGE_TAG.trim()
+                        : "${env.BUILD_NUMBER}-${env.GIT_COMMIT_SHORT}"
+                    echo "Image tag: ${env.EFFECTIVE_TAG}"
+                    echo "Deploy target: ${params.DEPLOY_TARGET}"
+                    sh 'docker version'
+                    sh 'kubectl version --client 2>/dev/null || echo "kubectl not on PATH"'
+                }
+            }
+        }
+
+        stage('Unit Tests') {
+            when {
+                expression { params.RUN_TESTS }
+            }
+            steps {
+                sh './scripts/jenkins-run-tests.sh'
+            }
+        }
+
+        stage('Build Images') {
+            steps {
+                sh "./scripts/jenkins-build-images.sh ${env.EFFECTIVE_TAG}"
+            }
+        }
+
+        stage('Push to Registry') {
+            when {
+                expression { params.DEPLOY_TARGET == 'registry' }
+            }
+            steps {
+                script {
+                    def registryHost = params.DOCKER_REGISTRY.split('/')[0]
+                    if (params.REGISTRY_REQUIRES_LOGIN) {
+                        withCredentials([usernamePassword(
+                            credentialsId: 'docker-registry-credentials',
+                            usernameVariable: 'REGISTRY_USER',
+                            passwordVariable: 'REGISTRY_PASS'
+                        )]) {
+                            sh """
+                                echo "\${REGISTRY_PASS}" | docker login ${registryHost} -u "\${REGISTRY_USER}" --password-stdin
+                                ./scripts/jenkins-push-registry.sh ${params.DOCKER_REGISTRY} ${env.EFFECTIVE_TAG}
+                            """
+                        }
+                    } else {
+                        sh "./scripts/jenkins-push-registry.sh ${params.DOCKER_REGISTRY} ${env.EFFECTIVE_TAG}"
+                    }
+                }
+            }
+        }
+
+        stage('Load into kind') {
+            when {
+                expression { params.DEPLOY_TARGET == 'kind' }
+            }
+            steps {
+                sh "./scripts/jenkins-load-kind-images.sh ${env.EFFECTIVE_TAG} ${params.KIND_CLUSTER}"
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            when {
+                expression { params.DEPLOY_TARGET != 'build-only' }
+            }
+            steps {
+                script {
+                    if (params.DEPLOY_TARGET == 'registry') {
+                        sh "./scripts/jenkins-k8s-deploy.sh ${env.EFFECTIVE_TAG} ${params.KUBE_NAMESPACE} ${params.DOCKER_REGISTRY}"
+                    } else {
+                        sh "./scripts/jenkins-k8s-deploy.sh ${env.EFFECTIVE_TAG} ${params.KUBE_NAMESPACE}"
+                    }
+                }
+            }
+        }
+
+        stage('Smoke Tests') {
+            when {
+                allOf {
+                    expression { params.DEPLOY_TARGET != 'build-only' }
+                    expression { params.RUN_SMOKE_TESTS }
+                }
+            }
+            steps {
+                sh "./scripts/jenkins-smoke-test.sh ${params.KUBE_NAMESPACE}"
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Pipeline succeeded — images tagged ${env.EFFECTIVE_TAG}"
+        }
+        failure {
+            echo 'Pipeline failed — check stage logs above.'
+        }
+        always {
+            sh 'docker image prune -f --filter "until=24h" 2>/dev/null || true'
+        }
+    }
+}

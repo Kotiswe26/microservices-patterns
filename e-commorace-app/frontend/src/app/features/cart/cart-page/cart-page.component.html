@@ -1,0 +1,91 @@
+<section class="cart-page">
+  <header class="page-header">
+    <div>
+      <h1>Shopping Cart</h1>
+      <p>Real-time updates via Signals · persisted in Cart Service</p>
+    </div>
+  </header>
+
+  @if (loading() && !cart()) {
+    <div class="loading-state">
+      <span class="spinner spinner--lg"></span>
+    </div>
+  } @else if (isEmpty()) {
+    <div class="empty-state">
+      <ui-icon name="shopping_cart" size="lg" />
+      <h2>Your cart is empty</h2>
+      <p>Browse our catalog and add products to get started.</p>
+      <a class="btn btn--primary" routerLink="/catalog">Browse catalog</a>
+    </div>
+  } @else if (cart()) {
+    <div class="cart-layout">
+      <div class="card cart-table-card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Total</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of cart()!.items; track item.productId) {
+                <tr>
+                  <td>
+                    <div class="cart-product-name">{{ item.productName }}</div>
+                    <div class="cart-product-id">ID {{ item.productId }}</div>
+                  </td>
+                  <td>{{ item.price | currencyFormat }}</td>
+                  <td>
+                    <div class="qty-controls">
+                      <button type="button" class="btn btn--icon" (click)="updateQuantity(item.productId, item.quantity - 1)">
+                        <ui-icon name="remove" />
+                      </button>
+                      <span>{{ item.quantity }}</span>
+                      <button type="button" class="btn btn--icon" (click)="updateQuantity(item.productId, item.quantity + 1)">
+                        <ui-icon name="add" />
+                      </button>
+                    </div>
+                  </td>
+                  <td>{{ item.price * item.quantity | currencyFormat }}</td>
+                  <td>
+                    <button type="button" class="btn btn--icon btn--danger" (click)="removeItem(item.productId)" aria-label="Remove item">
+                      <ui-icon name="delete" />
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card summary-card">
+        <div class="card__header">
+          <h2 class="card__title">Order Summary</h2>
+        </div>
+        <div class="card__body summary-body">
+          <div class="summary-row">
+            <span>Items ({{ cart()!.totalItems }})</span>
+            <span>{{ totalPrice() | currencyFormat }}</span>
+          </div>
+          <div class="summary-row summary-row--muted">
+            <span>Shipping</span>
+            <span>Calculated at checkout</span>
+          </div>
+          <div class="divider"></div>
+          <div class="summary-row summary-row--total">
+            <span>Total</span>
+            <span>{{ totalPrice() | currencyFormat }}</span>
+          </div>
+        </div>
+        <div class="card__actions">
+          <a class="btn btn--primary btn--block" routerLink="/checkout">Proceed to checkout</a>
+        </div>
+      </div>
+    </div>
+  }
+</section>

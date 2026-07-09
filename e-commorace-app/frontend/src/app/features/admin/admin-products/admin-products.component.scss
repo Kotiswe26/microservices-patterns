@@ -1,0 +1,28 @@
+.admin-layout {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 320px 1fr;
+    align-items: start;
+  }
+}
+
+.product-form {
+  display: grid;
+  gap: 1rem;
+
+  @media (min-width: 480px) {
+    grid-template-columns: 1fr 1fr;
+
+    .span-2 {
+      grid-column: span 2;
+    }
+  }
+}
+
+.admin-table {
+  min-width: 560px;
+  font-size: 0.8125rem;
+}

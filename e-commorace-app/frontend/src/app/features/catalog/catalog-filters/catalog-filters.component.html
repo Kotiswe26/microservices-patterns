@@ -1,0 +1,107 @@
+<div class="card filters-card">
+  <div class="card__header">
+    <h2 class="card__title">Filters</h2>
+  </div>
+
+  <div class="card__body filters-content">
+    <div class="form-field">
+      <label class="form-label" for="filter-search">Search</label>
+      <div class="form-row">
+        <div class="search-input-wrap">
+          <ui-icon name="search" size="sm" />
+          <input
+            id="filter-search"
+            class="form-input"
+            [ngModel]="filters.search"
+            (ngModelChange)="patch({ search: $event })"
+          />
+        </div>
+        <app-field-hint hint="Filter products by name, SKU, or description." />
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label class="form-label" for="filter-category">Category</label>
+      <div class="form-row">
+        <select
+          id="filter-category"
+          class="form-select"
+          [ngModel]="filters.category"
+          (ngModelChange)="patch({ category: $event || null })"
+        >
+          <option [ngValue]="null">All categories</option>
+          @for (category of categories; track category) {
+            <option [ngValue]="category">{{ category }}</option>
+          }
+        </select>
+        <app-field-hint hint="Show products from one category only." />
+      </div>
+    </div>
+
+    <div class="price-row">
+      <div class="form-field">
+        <label class="form-label" for="filter-min-price">Min price</label>
+        <div class="form-row">
+          <input
+            id="filter-min-price"
+            class="form-input"
+            type="number"
+            min="0"
+            [ngModel]="filters.minPrice"
+            (ngModelChange)="patch({ minPrice: $event === '' ? null : +$event })"
+          />
+          <app-field-hint hint="Lowest price to include (USD)." />
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="filter-max-price">Max price</label>
+        <div class="form-row">
+          <input
+            id="filter-max-price"
+            class="form-input"
+            type="number"
+            min="0"
+            [ngModel]="filters.maxPrice"
+            (ngModelChange)="patch({ maxPrice: $event === '' ? null : +$event })"
+          />
+          <app-field-hint hint="Highest price to include (USD)." />
+        </div>
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label class="form-label" for="filter-sort">Sort by</label>
+      <div class="form-row">
+        <select
+          id="filter-sort"
+          class="form-select"
+          [ngModel]="filters.sortBy"
+          (ngModelChange)="patch({ sortBy: $event })"
+        >
+          @for (option of sortOptions; track option.value) {
+            <option [ngValue]="option.value">{{ option.label }}</option>
+          }
+        </select>
+        <app-field-hint hint="Order products in the catalog grid." />
+      </div>
+    </div>
+
+    <label class="toggle" title="Hide products with zero available quantity">
+      <input
+        type="checkbox"
+        [ngModel]="filters.inStockOnly"
+        (ngModelChange)="patch({ inStockOnly: $event })"
+      />
+      <span class="toggle__track"></span>
+      <span class="toggle__label">In stock only</span>
+    </label>
+  </div>
+
+  <div class="card__actions">
+    <button type="button" class="btn btn--ghost" (click)="reset.emit()">
+      <ui-icon name="filter_alt_off" />
+      Reset
+    </button>
+  </div>
+</div>

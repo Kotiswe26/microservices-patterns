@@ -1,0 +1,36 @@
+.table-panel {
+  margin-top: 1.25rem;
+}
+
+.admin-table {
+  min-width: 640px;
+  font-size: 0.8125rem;
+}
+
+.status-chip {
+  display: inline-flex;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.status-pending { background: rgb(251 146 60 / 0.15); color: #fdba74; border: 1px solid rgb(251 146 60 / 0.3); }
+.status-confirmed { background: rgb(99 102 241 / 0.15); color: #a5b4fc; border: 1px solid rgb(99 102 241 / 0.3); }
+.status-processing { background: rgb(167 139 250 / 0.15); color: #c4b5fd; border: 1px solid rgb(167 139 250 / 0.3); }
+.status-shipped { background: rgb(34 211 238 / 0.12); color: #67e8f9; border: 1px solid rgb(34 211 238 / 0.3); }
+.status-delivered { background: rgb(52 211 153 / 0.15); color: #6ee7b7; border: 1px solid rgb(52 211 153 / 0.3); }
+.status-cancelled { background: rgb(248 113 113 / 0.15); color: #fca5a5; border: 1px solid rgb(248 113 113 / 0.3); }
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.status-select {
+  width: 8.5rem;
+  min-height: 2.25rem;
+  font-size: 0.8125rem;
+}

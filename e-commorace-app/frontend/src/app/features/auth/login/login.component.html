@@ -1,0 +1,73 @@
+<div class="auth-page">
+  <div class="card auth-card">
+    <div class="card__header">
+      <h2 class="card__title">Welcome back</h2>
+      <p class="card__subtitle">Sign in to continue shopping</p>
+    </div>
+
+    <div class="card__body">
+      <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+        <div class="form-field">
+          <label class="form-label" for="login-username">Username</label>
+          <div class="auth-field-row">
+            <ui-icon name="person" />
+            <input
+              id="login-username"
+              class="form-input"
+              formControlName="username"
+              autocomplete="username"
+            />
+            <app-field-hint hint="Your account username (minimum 3 characters)." />
+          </div>
+          @if (showFieldError(form.controls.username)) {
+            <span class="form-error">{{ fieldError(form.controls.username, 'Username') }}</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="login-password">Password</label>
+          <div class="auth-field-row">
+            <ui-icon name="lock" />
+            <div class="input-with-action auth-field-input">
+              <input
+                id="login-password"
+                class="form-input"
+                [type]="hidePassword() ? 'password' : 'text'"
+                formControlName="password"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="btn btn--icon"
+                (click)="hidePassword.set(!hidePassword())"
+                [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'"
+              >
+                <ui-icon [name]="hidePassword() ? 'visibility' : 'visibility_off'" />
+              </button>
+            </div>
+          </div>
+          <span class="form-hint">Minimum 8 characters. Demo account: admin / admin123.</span>
+          @if (showFieldError(form.controls.password)) {
+            <span class="form-error">{{ fieldError(form.controls.password, 'Password') }}</span>
+          }
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--block auth-submit" [disabled]="loading()">
+          @if (loading()) {
+            <span class="spinner spinner--sm"></span>
+          } @else {
+            Sign In
+          }
+        </button>
+      </form>
+    </div>
+
+    <div class="card__actions auth-card-actions">
+      <p class="auth-footer-text">
+        New here?
+        <a routerLink="/auth/register" class="auth-link">Create an account</a>
+      </p>
+      <p class="demo-hint">Demo: admin / admin123</p>
+    </div>
+  </div>
+</div>

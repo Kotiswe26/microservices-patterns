@@ -1,0 +1,120 @@
+<section class="profile-page">
+  <header class="page-header profile-header">
+    <div>
+      <h1>My Profile</h1>
+      <p>Manage account details from User Service</p>
+    </div>
+    <a class="btn btn--secondary" routerLink="/profile/orders">
+      <ui-icon name="receipt_long" />
+      View orders
+    </a>
+  </header>
+
+  @if (!currentUser()) {
+    <div class="loading-state">
+      <span class="spinner spinner--lg"></span>
+    </div>
+  } @else {
+    <div class="card profile-card">
+      <div class="card__header">
+        <h2 class="card__title">{{ currentUser()!.firstName }} {{ currentUser()!.lastName }}</h2>
+        <p class="card__subtitle">{{ '@' + currentUser()!.username }} · {{ currentUser()!.roles }}</p>
+      </div>
+
+      <div class="card__body">
+        <form [formGroup]="form" (ngSubmit)="save()" class="form-grid">
+          <div class="form-field">
+            <label class="form-label" for="profile-firstName">First name</label>
+            <div class="form-row">
+              <input id="profile-firstName" class="form-input" formControlName="firstName" autocomplete="given-name" />
+              <app-field-hint hint="Your given name shown on orders and receipts." />
+            </div>
+            @if (showFieldError(form.controls.firstName)) {
+              <span class="form-error">{{ fieldError(form.controls.firstName, 'First name') }}</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="profile-lastName">Last name</label>
+            <div class="form-row">
+              <input id="profile-lastName" class="form-input" formControlName="lastName" autocomplete="family-name" />
+              <app-field-hint hint="Your family name shown on orders and receipts." />
+            </div>
+            @if (showFieldError(form.controls.lastName)) {
+              <span class="form-error">{{ fieldError(form.controls.lastName, 'Last name') }}</span>
+            }
+          </div>
+
+          <div class="form-field form-field--span-2">
+            <label class="form-label" for="profile-email">Email</label>
+            <div class="form-row">
+              <input id="profile-email" class="form-input" type="email" formControlName="email" autocomplete="email" />
+              <app-field-hint hint="Used for order updates and account communication." />
+            </div>
+            @if (showFieldError(form.controls.email)) {
+              <span class="form-error">{{ fieldError(form.controls.email, 'Email') }}</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="profile-phone">Phone</label>
+            <div class="form-row">
+              <input id="profile-phone" class="form-input" formControlName="phoneNumber" autocomplete="tel" />
+              <app-field-hint hint="Optional contact number for delivery." />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="profile-country">Country</label>
+            <div class="form-row">
+              <input id="profile-country" class="form-input" formControlName="country" autocomplete="country-name" />
+              <app-field-hint hint="Default country for checkout shipping." />
+            </div>
+          </div>
+
+          <div class="form-field form-field--span-2">
+            <label class="form-label" for="profile-address">Address</label>
+            <div class="form-row">
+              <input id="profile-address" class="form-input" formControlName="address" autocomplete="street-address" />
+              <app-field-hint hint="Default street address for checkout." />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="profile-city">City</label>
+            <div class="form-row">
+              <input id="profile-city" class="form-input" formControlName="city" autocomplete="address-level2" />
+              <app-field-hint hint="Default city for checkout." />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="profile-state">State</label>
+            <div class="form-row">
+              <input id="profile-state" class="form-input" formControlName="state" autocomplete="address-level1" />
+              <app-field-hint hint="Default state or region for checkout." />
+            </div>
+          </div>
+
+          <div class="form-field form-field--span-2">
+            <label class="form-label" for="profile-postal">Postal code</label>
+            <div class="form-row">
+              <input id="profile-postal" class="form-input" formControlName="postalCode" autocomplete="postal-code" />
+              <app-field-hint hint="Default ZIP or postal code for checkout." />
+            </div>
+          </div>
+
+          <div class="form-field form-field--span-2">
+            <button type="submit" class="btn btn--primary" [disabled]="saving()">
+              @if (saving()) {
+                <span class="spinner spinner--sm"></span>
+              } @else {
+                Save changes
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</section>

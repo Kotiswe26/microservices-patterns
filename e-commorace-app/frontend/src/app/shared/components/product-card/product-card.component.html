@@ -1,0 +1,38 @@
+<article class="card product-card">
+  <div class="product-visual">
+    <ui-icon [name]="categoryIcon(product.category)" size="lg" />
+    @if (product.availableQuantity <= 0) {
+      <span class="stock-badge out">Out of stock</span>
+    } @else if (product.availableQuantity < 5) {
+      <span class="stock-badge low">Low stock</span>
+    }
+  </div>
+
+  <div class="card__header">
+    <h3 class="card__title line-clamp-1">{{ product.name }}</h3>
+    <p class="card__subtitle">{{ product.sku }}</p>
+  </div>
+
+  <div class="card__body product-card__body">
+    @if (product.category) {
+      <div class="chip-row">
+        <span class="chip">{{ product.category }}</span>
+      </div>
+    }
+    <p class="product-desc line-clamp-2">
+      {{ product.description || 'Premium product from our curated catalog.' }}
+    </p>
+    <div class="product-pricing">
+      <p class="product-price">{{ product.price | currencyFormat }}</p>
+      <p class="product-meta">{{ product.availableQuantity }} in stock</p>
+    </div>
+  </div>
+
+  <div class="card__actions card-actions-row">
+    <a class="btn btn--secondary" [routerLink]="['/catalog', product.id]">
+      <ui-icon name="visibility" />
+      View
+    </a>
+    <ng-content />
+  </div>
+</article>

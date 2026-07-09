@@ -1,0 +1,133 @@
+<section class="admin-products">
+  <header class="page-header">
+    <div>
+      <a routerLink="/admin" class="back-link">
+        <ui-icon name="arrow_back" size="sm" />
+        Admin
+      </a>
+      <h1>Product Management</h1>
+      <p>Create and manage catalog inventory</p>
+    </div>
+  </header>
+
+  <div class="admin-layout">
+    <div class="card form-panel">
+      <div class="card__header">
+        <h2 class="card__title">Add product</h2>
+      </div>
+      <div class="card__body">
+        <form [formGroup]="form" (ngSubmit)="createProduct()" class="product-form">
+          <div class="form-field">
+            <label class="form-label" for="prod-sku">SKU</label>
+            <div class="form-row">
+              <input id="prod-sku" class="form-input" formControlName="sku" />
+              <app-field-hint hint="Unique stock-keeping unit code, e.g. WH-100." />
+            </div>
+            @if (showFieldError(form.controls.sku)) {
+              <span class="form-error">{{ fieldError(form.controls.sku, 'SKU') }}</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="prod-name">Name</label>
+            <div class="form-row">
+              <input id="prod-name" class="form-input" formControlName="name" />
+              <app-field-hint hint="Product title shown in the catalog." />
+            </div>
+            @if (showFieldError(form.controls.name)) {
+              <span class="form-error">{{ fieldError(form.controls.name, 'Name') }}</span>
+            }
+          </div>
+
+          <div class="form-field span-2">
+            <label class="form-label" for="prod-desc">Description</label>
+            <div class="form-row">
+              <input id="prod-desc" class="form-input" formControlName="description" />
+              <app-field-hint hint="Optional short description for product detail page." />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="prod-category">Category</label>
+            <div class="form-row">
+              <input id="prod-category" class="form-input" formControlName="category" />
+              <app-field-hint hint="Optional grouping used in catalog filters." />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="prod-price">Price</label>
+            <div class="form-row">
+              <input id="prod-price" class="form-input" type="number" formControlName="price" min="0" step="0.01" />
+              <app-field-hint hint="Selling price in USD. Must be greater than 0." />
+            </div>
+            @if (showFieldError(form.controls.price)) {
+              <span class="form-error">{{ fieldError(form.controls.price, 'Price') }}</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="prod-qty">Initial stock</label>
+            <div class="form-row">
+              <input id="prod-qty" class="form-input" type="number" formControlName="quantity" min="0" step="1" />
+              <app-field-hint hint="Units available to sell when the product is created." />
+            </div>
+            @if (showFieldError(form.controls.quantity)) {
+              <span class="form-error">{{ fieldError(form.controls.quantity, 'Initial stock') }}</span>
+            }
+          </div>
+
+          <button type="submit" class="btn btn--primary btn--block span-2" [disabled]="saving()">
+            @if (saving()) {
+              <span class="spinner spinner--sm"></span>
+            } @else {
+              Create product
+            }
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card table-panel">
+      <div class="card__header">
+        <h2 class="card__title">All products ({{ products().length }})</h2>
+      </div>
+      <div class="card__body">
+        @if (loading()) {
+          <div class="loading-state">
+            <span class="spinner"></span>
+          </div>
+        } @else {
+          <div class="table-wrap">
+            <table class="data-table admin-table">
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Available</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of products(); track p.id) {
+                  <tr>
+                    <td>{{ p.sku }}</td>
+                    <td>{{ p.name }}</td>
+                    <td>{{ p.category || '—' }}</td>
+                    <td>{{ p.price | currencyFormat }}</td>
+                    <td>{{ p.availableQuantity }}</td>
+                    <td>
+                      <button type="button" class="btn btn--secondary" (click)="addStock(p)">Add stock</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>

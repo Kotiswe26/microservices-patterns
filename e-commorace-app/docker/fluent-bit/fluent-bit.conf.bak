@@ -1,0 +1,47 @@
+[SERVICE]
+    Flush         1
+    Log_Level     info
+    Daemon        off
+    Parsers_File  /fluent-bit/etc/parsers.conf
+
+# Production pattern: one log agent per Docker host reads all container stdout via the Docker API.
+[INPUT]
+    Name               docker
+    Tag                docker.*
+    Docker_Mode        On
+    Docker_Mode_Flush  4
+    Refresh_Interval   5
+    unix_socket_path   /var/run/docker.sock
+
+[FILTER]
+    Name                parser
+    Match               docker.*
+    Key_Name            log
+    Parser              spring_boot
+    Reserve_Data        On
+    Preserve_Key        On
+
+[FILTER]
+    Name    grep
+    Match   docker.*
+    Exclude container_name splunk
+    Exclude container_name fluent-bit
+
+[FILTER]
+    Name          modify
+    Match         docker.*
+    Copy          container_name service
+    Hard_copy     On
+
+[OUTPUT]
+    Name                      splunk
+    Match                     docker.*
+    Host                      splunk
+    Port                      8088
+    splunk_token              ${SPLUNK_HEC_TOKEN}
+    TLS                       Off
+    splunk_send_raw           On
+    event_host                ${HOSTNAME}
+    event_index               ecommerce
+    event_source              ecommerce-platform
+    event_sourcetype          ecommerce:container

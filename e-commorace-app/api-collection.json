@@ -1,0 +1,574 @@
+{
+  "info": {
+    "_postman_id": "e-commerce-platform-api",
+    "name": "E-Commerce Platform API Collection",
+    "description": "API collection for the e-commerce microservices platform.\n\n**Prerequisites**\n1. Run `kubectl port-forward svc/api-gateway 8080:8080 -n e-commerce` for `{{baseUrl}}` routes.\n2. For direct service health checks (8081-8087), run port-forwards per service or use after `START.ps1`.\n\n**Collection variables:** `baseUrl`, `userId`, `orderId`, `productId`, and per-service URLs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "userServiceUrl", "value": "http://localhost:8081", "type": "string" },
+    { "key": "cartServiceUrl", "value": "http://localhost:8082", "type": "string" },
+    { "key": "orderServiceUrl", "value": "http://localhost:8083", "type": "string" },
+    { "key": "paymentServiceUrl", "value": "http://localhost:8084", "type": "string" },
+    { "key": "invoiceServiceUrl", "value": "http://localhost:8085", "type": "string" },
+    { "key": "inventoryServiceUrl", "value": "http://localhost:8086", "type": "string" },
+    { "key": "deliveryServiceUrl", "value": "http://localhost:8087", "type": "string" },
+    { "key": "userId", "value": "1", "type": "string" },
+    { "key": "orderId", "value": "1", "type": "string" },
+    { "key": "productId", "value": "1", "type": "string" },
+    { "key": "paymentId", "value": "1", "type": "string" },
+    { "key": "invoiceId", "value": "1", "type": "string" },
+    { "key": "deliveryId", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "00 - Health Checks",
+      "description": "Actuator health endpoints. Gateway via {{baseUrl}}; other services need port-forward to 8081-8087.",
+      "item": [
+        {
+          "name": "API Gateway",
+          "item": [
+            {
+              "name": "Actuator Index",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/actuator",
+                "description": "Lists all actuator endpoints on API Gateway"
+              }
+            },
+            {
+              "name": "Health",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/actuator/health",
+                "description": "Overall health - expect {\"status\":\"UP\"}"
+              }
+            },
+            {
+              "name": "Liveness",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/actuator/health/liveness",
+                "description": "Kubernetes liveness probe path"
+              }
+            },
+            {
+              "name": "Readiness",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/actuator/health/readiness",
+                "description": "Kubernetes readiness probe path"
+              }
+            },
+            {
+              "name": "Info",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/actuator/info",
+                "description": "Application info"
+              }
+            }
+          ]
+        },
+        {
+          "name": "User Service (8081)",
+          "item": [
+            { "name": "Health", "request": { "method": "GET", "url": "{{userServiceUrl}}/actuator/health" } },
+            { "name": "Liveness", "request": { "method": "GET", "url": "{{userServiceUrl}}/actuator/health/liveness" } },
+            { "name": "Readiness", "request": { "method": "GET", "url": "{{userServiceUrl}}/actuator/health/readiness" } }
+          ]
+        },
+        {
+          "name": "Cart Service (8082)",
+          "item": [
+            { "name": "Health", "request": { "method": "GET", "url": "{{cartServiceUrl}}/actuator/health" } },
+            { "name": "Liveness", "request": { "method": "GET", "url": "{{cartServiceUrl}}/actuator/health/liveness" } },
+            { "name": "Readiness", "request": { "method": "GET", "url": "{{cartServiceUrl}}/actuator/health/readiness" } }
+          ]
+        },
+        {
+          "name": "Order Service (8083)",
+          "item": [
+            { "name": "Health", "request": { "method": "GET", "url": "{{orderServiceUrl}}/actuator/health" } },
+            { "name": "Liveness", "request": { "method": "GET", "url": "{{orderServiceUrl}}/actuator/health/liveness" } },
+            { "name": "Readiness", "request": { "method": "GET", "url": "{{orderServiceUrl}}/actuator/health/readiness" } }
+          ]
+        },
+        {
+          "name": "Payment Service (8084)",
+          "item": [
+            { "name": "Health", "request": { "method": "GET", "url": "{{paymentServiceUrl}}/actuator/health" } },
+            { "name": "Liveness", "request": { "method": "GET", "url": "{{paymentServiceUrl}}/actuator/health/liveness" } },
+            { "name": "Readiness", "request": { "method": "GET", "url": "{{paymentServiceUrl}}/actuator/health/readiness" } }
+          ]
+        },
+        {
+          "name": "Invoice Service (8085)",
+          "item": [
+            { "name": "Health", "request": { "method": "GET", "url": "{{invoiceServiceUrl}}/actuator/health" } },
+            { "name": "Liveness", "request": { "method": "GET", "url": "{{invoiceServiceUrl}}/actuator/health/liveness" } },
+            { "name": "Readiness", "request": { "method": "GET", "url": "{{invoiceServiceUrl}}/actuator/health/readiness" } }
+          ]
+        },
+        {
+          "name": "Inventory Service (8086)",
+          "item": [
+            { "name": "Health", "request": { "method": "GET", "url": "{{inventoryServiceUrl}}/actuator/health" } },
+            { "name": "Liveness", "request": { "method": "GET", "url": "{{inventoryServiceUrl}}/actuator/health/liveness" } },
+            { "name": "Readiness", "request": { "method": "GET", "url": "{{inventoryServiceUrl}}/actuator/health/readiness" } }
+          ]
+        },
+        {
+          "name": "Delivery Service (8087)",
+          "item": [
+            { "name": "Health", "request": { "method": "GET", "url": "{{deliveryServiceUrl}}/actuator/health" } },
+            { "name": "Liveness", "request": { "method": "GET", "url": "{{deliveryServiceUrl}}/actuator/health/liveness" } },
+            { "name": "Readiness", "request": { "method": "GET", "url": "{{deliveryServiceUrl}}/actuator/health/readiness" } }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 - User Service",
+      "item": [
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"johndoe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\",\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"phoneNumber\": \"+91-9876543210\",\n  \"address\": \"101 MG Road\",\n  \"city\": \"Bangalore\",\n  \"state\": \"Karnataka\",\n  \"postalCode\": \"560001\",\n  \"country\": \"India\"\n}"
+            },
+            "url": "{{baseUrl}}/api/users",
+            "description": "Creates a new user. Save response `id` as {{userId}}."
+          }
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/users/{{userId}}"
+          }
+        },
+        {
+          "name": "Get User by Username",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/users/username/johndoe"
+          }
+        },
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/users"
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"johndoe\",\n  \"email\": \"john.updated@example.com\",\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"phoneNumber\": \"+91-9876543210\",\n  \"address\": \"101 MG Road\",\n  \"city\": \"Bangalore\",\n  \"state\": \"Karnataka\",\n  \"postalCode\": \"560001\",\n  \"country\": \"India\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/users/{{userId}}"
+          }
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/users/{{userId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Cart Service",
+      "item": [
+        {
+          "name": "Get Cart by User ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/carts/user/{{userId}}"
+          }
+        },
+        {
+          "name": "Add Item to Cart",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": {{productId}},\n  \"productName\": \"Gaming Laptop\",\n  \"price\": 999.99,\n  \"quantity\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/carts/user/{{userId}}/items"
+          }
+        },
+        {
+          "name": "Update Cart Item Quantity",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/carts/user/{{userId}}/items/{{productId}}?quantity=2"
+          }
+        },
+        {
+          "name": "Remove Item from Cart",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/carts/user/{{userId}}/items/{{productId}}"
+          }
+        },
+        {
+          "name": "Clear Cart",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/carts/user/{{userId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Inventory Service",
+      "item": [
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"LAPTOP-001\",\n  \"name\": \"Gaming Laptop\",\n  \"description\": \"High performance laptop\",\n  \"category\": \"Electronics\",\n  \"price\": 999.99,\n  \"quantity\": 50,\n  \"reorderThreshold\": 5\n}"
+            },
+            "url": "{{baseUrl}}/api/inventory/products",
+            "description": "Field is `quantity` (not availableQuantity). Save `id` as {{productId}}."
+          }
+        },
+        {
+          "name": "Get Product by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/inventory/products/{{productId}}" }
+        },
+        {
+          "name": "Get Product by SKU",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/inventory/products/sku/LAPTOP-001" }
+        },
+        {
+          "name": "Get All Products",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/inventory/products" }
+        },
+        {
+          "name": "Update Stock",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": {{productId}},\n  \"quantity\": 10\n}"
+            },
+            "url": "{{baseUrl}}/api/inventory/stock",
+            "description": "Positive quantity adds stock; negative removes."
+          }
+        },
+        {
+          "name": "Reserve Stock",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/inventory/stock/{{productId}}/reserve?quantity=1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Order Service",
+      "item": [
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{userId}},\n  \"shippingAddress\": \"101 MG Road\",\n  \"shippingCity\": \"Bangalore\",\n  \"shippingState\": \"Karnataka\",\n  \"shippingPostalCode\": \"560001\",\n  \"shippingCountry\": \"India\",\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"productName\": \"Gaming Laptop\",\n      \"price\": 999.99,\n      \"quantity\": 1\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/orders",
+            "description": "Publishes Kafka order event. Save `id` as {{orderId}}."
+          }
+        },
+        {
+          "name": "Get Order by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/orders/{{orderId}}" }
+        },
+        {
+          "name": "Get Order by Order Number",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/orders/number/ORD-REPLACE",
+            "description": "Replace ORD-REPLACE with actual orderNumber from create response"
+          }
+        },
+        {
+          "name": "Get Orders by User ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/orders/user/{{userId}}" }
+        },
+        {
+          "name": "Update Order Status",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/status?status=CONFIRMED",
+            "description": "Valid values: PENDING, CONFIRMED, PROCESSING, SHIPPED, DELIVERED, CANCELLED"
+          }
+        },
+        {
+          "name": "Cancel Order",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/orders/{{orderId}}/cancel" }
+        }
+      ]
+    },
+    {
+      "name": "05 - Payment Service",
+      "item": [
+        {
+          "name": "Create Payment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": {{orderId}},\n  \"userId\": {{userId}},\n  \"amount\": 999.99,\n  \"paymentMethod\": \"CREDIT_CARD\",\n  \"currency\": \"INR\",\n  \"description\": \"Payment for order {{orderId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/payments",
+            "description": "paymentMethod: CREDIT_CARD, DEBIT_CARD, PAYPAL, BANK_TRANSFER"
+          }
+        },
+        {
+          "name": "Get Payment by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/payments/{{paymentId}}" }
+        },
+        {
+          "name": "Get Payment by Transaction ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/payments/transaction/TXN-REPLACE",
+            "description": "Use transactionId from create payment response"
+          }
+        },
+        {
+          "name": "Get Payments by Order ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/payments/order/{{orderId}}" }
+        },
+        {
+          "name": "Get Payments by User ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/payments/user/{{userId}}" }
+        },
+        {
+          "name": "Refund Payment",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/payments/{{paymentId}}/refund" }
+        }
+      ]
+    },
+    {
+      "name": "06 - Invoice Service",
+      "item": [
+        {
+          "name": "Create Invoice",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": {{orderId}},\n  \"userId\": {{userId}},\n  \"amount\": 999.99,\n  \"taxAmount\": 179.99,\n  \"billingAddress\": \"101 MG Road\",\n  \"billingCity\": \"Bangalore\",\n  \"billingState\": \"Karnataka\",\n  \"billingPostalCode\": \"560001\",\n  \"billingCountry\": \"India\"\n}"
+            },
+            "url": "{{baseUrl}}/api/invoices"
+          }
+        },
+        {
+          "name": "Get Invoice by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/invoices/{{invoiceId}}" }
+        },
+        {
+          "name": "Get Invoice by Invoice Number",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/invoices/number/INV-REPLACE"
+          }
+        },
+        {
+          "name": "Get Invoices by Order ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/invoices/order/{{orderId}}" }
+        },
+        {
+          "name": "Get Invoices by User ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/invoices/user/{{userId}}" }
+        },
+        {
+          "name": "Issue Invoice",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/invoices/{{invoiceId}}/issue" }
+        },
+        {
+          "name": "Mark Invoice as Paid",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/invoices/{{invoiceId}}/pay" }
+        }
+      ]
+    },
+    {
+      "name": "07 - Delivery Service",
+      "item": [
+        {
+          "name": "Create Delivery",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": {{orderId}},\n  \"userId\": {{userId}},\n  \"deliveryAddress\": \"101 MG Road\",\n  \"deliveryCity\": \"Bangalore\",\n  \"deliveryState\": \"Karnataka\",\n  \"deliveryPostalCode\": \"560001\",\n  \"deliveryCountry\": \"India\",\n  \"carrier\": \"BlueDart\"\n}"
+            },
+            "url": "{{baseUrl}}/api/delivery"
+          }
+        },
+        {
+          "name": "Get Delivery by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/delivery/{{deliveryId}}" }
+        },
+        {
+          "name": "Get Delivery by Tracking Number",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/delivery/tracking/TRK-REPLACE"
+          }
+        },
+        {
+          "name": "Get Deliveries by Order ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/delivery/order/{{orderId}}" }
+        },
+        {
+          "name": "Get Deliveries by User ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/delivery/user/{{userId}}" }
+        },
+        {
+          "name": "Update Delivery Status",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/delivery/{{deliveryId}}/status?status=IN_TRANSIT",
+            "description": "Valid values: PENDING, SHIPPED, IN_TRANSIT, DELIVERED, CANCELLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - API Gateway Fallbacks",
+      "description": "Test by scaling target service to 0 replicas, then call a routed API.",
+      "item": [
+        { "name": "User Service Fallback", "request": { "method": "GET", "url": "{{baseUrl}}/fallback/user-service" } },
+        { "name": "Cart Service Fallback", "request": { "method": "GET", "url": "{{baseUrl}}/fallback/cart-service" } },
+        { "name": "Order Service Fallback", "request": { "method": "GET", "url": "{{baseUrl}}/fallback/order-service" } },
+        { "name": "Payment Service Fallback", "request": { "method": "GET", "url": "{{baseUrl}}/fallback/payment-service" } },
+        { "name": "Invoice Service Fallback", "request": { "method": "GET", "url": "{{baseUrl}}/fallback/invoice-service" } },
+        { "name": "Inventory Service Fallback", "request": { "method": "GET", "url": "{{baseUrl}}/fallback/inventory-service" } },
+        { "name": "Delivery Service Fallback", "request": { "method": "GET", "url": "{{baseUrl}}/fallback/delivery-service" } }
+      ]
+    },
+    {
+      "name": "09 - E2E Flow (run in order)",
+      "description": "Full checkout flow. Update collection variables from each response.",
+      "item": [
+        {
+          "name": "1 - Health Check Gateway",
+          "request": { "method": "GET", "url": "{{baseUrl}}/actuator/health" }
+        },
+        {
+          "name": "2 - Create Product",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"LAPTOP-E2E-001\",\n  \"name\": \"Gaming Laptop\",\n  \"description\": \"E2E test product\",\n  \"category\": \"Electronics\",\n  \"price\": 999.99,\n  \"quantity\": 50,\n  \"reorderThreshold\": 5\n}"
+            },
+            "url": "{{baseUrl}}/api/inventory/products"
+          }
+        },
+        {
+          "name": "3 - Create User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"e2euser\",\n  \"email\": \"e2e@example.com\",\n  \"password\": \"password123\",\n  \"firstName\": \"E2E\",\n  \"lastName\": \"User\",\n  \"phoneNumber\": \"+91-9000000001\",\n  \"address\": \"101 MG Road\",\n  \"city\": \"Bangalore\",\n  \"state\": \"Karnataka\",\n  \"postalCode\": \"560001\",\n  \"country\": \"India\"\n}"
+            },
+            "url": "{{baseUrl}}/api/users"
+          }
+        },
+        {
+          "name": "4 - Add to Cart",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": {{productId}},\n  \"productName\": \"Gaming Laptop\",\n  \"price\": 999.99,\n  \"quantity\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/carts/user/{{userId}}/items"
+          }
+        },
+        {
+          "name": "5 - Create Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{userId}},\n  \"shippingAddress\": \"101 MG Road\",\n  \"shippingCity\": \"Bangalore\",\n  \"shippingState\": \"Karnataka\",\n  \"shippingPostalCode\": \"560001\",\n  \"shippingCountry\": \"India\",\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"productName\": \"Gaming Laptop\",\n      \"price\": 999.99,\n      \"quantity\": 1\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/orders"
+          }
+        },
+        {
+          "name": "6 - Create Payment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": {{orderId}},\n  \"userId\": {{userId}},\n  \"amount\": 999.99,\n  \"paymentMethod\": \"CREDIT_CARD\",\n  \"currency\": \"INR\"\n}"
+            },
+            "url": "{{baseUrl}}/api/payments"
+          }
+        },
+        {
+          "name": "7 - Create Invoice",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": {{orderId}},\n  \"userId\": {{userId}},\n  \"amount\": 999.99,\n  \"taxAmount\": 179.99,\n  \"billingAddress\": \"101 MG Road\",\n  \"billingCity\": \"Bangalore\",\n  \"billingState\": \"Karnataka\",\n  \"billingPostalCode\": \"560001\",\n  \"billingCountry\": \"India\"\n}"
+            },
+            "url": "{{baseUrl}}/api/invoices"
+          }
+        },
+        {
+          "name": "8 - Create Delivery",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": {{orderId}},\n  \"userId\": {{userId}},\n  \"deliveryAddress\": \"101 MG Road\",\n  \"deliveryCity\": \"Bangalore\",\n  \"deliveryState\": \"Karnataka\",\n  \"deliveryPostalCode\": \"560001\",\n  \"deliveryCountry\": \"India\",\n  \"carrier\": \"BlueDart\"\n}"
+            },
+            "url": "{{baseUrl}}/api/delivery"
+          }
+        }
+      ]
+    }
+  ]
+}

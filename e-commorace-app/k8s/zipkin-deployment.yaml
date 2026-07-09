@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: zipkin
+  namespace: e-commerce
+  labels:
+    app: zipkin
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: zipkin
+  template:
+    metadata:
+      labels:
+        app: zipkin
+    spec:
+      containers:
+        - name: zipkin
+          # Official Zipkin image. Uses in-memory storage by default.
+          # In-memory means all traces are lost on pod restart.
+          # For persistence: set env STORAGE_TYPE=mysql and configure a DB.
+          image: openzipkin/zipkin:latest
+          ports:
+            - containerPort: 9411
+          env:
+            # STORAGE_TYPE defaults to "mem" (in-memory). Fine for development.
+            # For production, set to "mysql" and configure MYSQL_* env vars.
+            - name: JAVA_OPTS
+              value: "-Xms128m -Xmx256m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 9411
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 9411
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "300m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: zipkin
+  namespace: e-commerce
+spec:
+  selector:
+    app: zipkin
+  ports:
+    - protocol: TCP
+      port: 9411
+      targetPort: 9411
+  type: ClusterIP

@@ -1,0 +1,422 @@
+{
+  "info": {
+    "_postman_id": "ecomm-flow-01-user-registration",
+    "name": "01-user-registration",
+    "description": "Flow 01: User Registration — positive and negative tests.\nDocs: docs/functional-flows/01-user-registration.md",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gatewayUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "userServiceUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "testUsername",
+      "value": "postman_user_001"
+    },
+    {
+      "key": "testEmail",
+      "value": "postman_user_001@test.com"
+    },
+    {
+      "key": "userId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Positive",
+      "item": [
+        {
+          "name": "P1 - Register User (Direct user-service)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Response has user id and username', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('id');",
+                  "    pm.expect(json).to.have.property('username');",
+                  "    pm.expect(json).to.have.property('email');",
+                  "    pm.collectionVariables.set('userId', json.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{testUsername}}\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"SecurePass123\",\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Tester\",\n  \"phoneNumber\": \"+1-555-0100\",\n  \"address\": \"123 Test St\",\n  \"city\": \"Austin\",\n  \"state\": \"TX\",\n  \"postalCode\": \"78701\",\n  \"country\": \"US\"\n}"
+            },
+            "url": {
+              "raw": "{{userServiceUrl}}/api/users",
+              "host": ["{{userServiceUrl}}"],
+              "path": ["api", "users"]
+            },
+            "description": "Creates user directly on user-service. Saves userId to collection variable."
+          }
+        },
+        {
+          "name": "P2 - Register User (Via API Gateway)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const ts = Date.now();",
+                  "pm.collectionVariables.set('testUsername', 'gw_user_' + ts);",
+                  "pm.collectionVariables.set('testEmail', 'gw_user_' + ts + '@test.com');"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Response has id', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('id');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{testUsername}}\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"SecurePass123\",\n  \"firstName\": \"Gateway\",\n  \"lastName\": \"User\",\n  \"phoneNumber\": \"+1-555-0200\",\n  \"address\": \"456 Gateway Ave\",\n  \"city\": \"Dallas\",\n  \"state\": \"TX\",\n  \"postalCode\": \"75201\",\n  \"country\": \"US\"\n}"
+            },
+            "url": {
+              "raw": "{{gatewayUrl}}/api/users",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "users"]
+            },
+            "description": "Same flow routed through api-gateway."
+          }
+        },
+        {
+          "name": "P3 - Get User By ID (verify persistence)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('User id matches', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.id.toString()).to.eql(pm.collectionVariables.get('userId').toString());",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{userServiceUrl}}/api/users/{{userId}}",
+              "host": ["{{userServiceUrl}}"],
+              "path": ["api", "users", "{{userId}}"]
+            },
+            "description": "Run after P1. Uses userId saved from registration response."
+          }
+        },
+        {
+          "name": "P4 - Get User By Username",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Username matches', function () {",
+                  "    pm.expect(pm.response.json().username).to.eql(pm.collectionVariables.get('testUsername'));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{userServiceUrl}}/api/users/username/{{testUsername}}",
+              "host": ["{{userServiceUrl}}"],
+              "path": ["api", "users", "username", "{{testUsername}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Negative",
+      "item": [
+        {
+          "name": "N1 - Missing username",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"missing_username@test.com\",\n  \"password\": \"SecurePass123\",\n  \"firstName\": \"No\",\n  \"lastName\": \"Username\"\n}"
+            },
+            "url": {
+              "raw": "{{userServiceUrl}}/api/users",
+              "host": ["{{userServiceUrl}}"],
+              "path": ["api", "users"]
+            }
+          }
+        },
+        {
+          "name": "N2 - Invalid email format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"bad_email_user\",\n  \"email\": \"not-an-email\",\n  \"password\": \"SecurePass123\",\n  \"firstName\": \"Bad\",\n  \"lastName\": \"Email\"\n}"
+            },
+            "url": {
+              "raw": "{{userServiceUrl}}/api/users",
+              "host": ["{{userServiceUrl}}"],
+              "path": ["api", "users"]
+            }
+          }
+        },
+        {
+          "name": "N3 - Password too short",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"short_pass_user\",\n  \"email\": \"short_pass@test.com\",\n  \"password\": \"short\",\n  \"firstName\": \"Short\",\n  \"lastName\": \"Pass\"\n}"
+            },
+            "url": {
+              "raw": "{{userServiceUrl}}/api/users",
+              "host": ["{{userServiceUrl}}"],
+              "path": ["api", "users"]
+            }
+          }
+        },
+        {
+          "name": "N4 - Duplicate username",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 409 Conflict (duplicate username)', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{testUsername}}\",\n  \"email\": \"different_{{testEmail}}\",\n  \"password\": \"SecurePass123\",\n  \"firstName\": \"Dup\",\n  \"lastName\": \"User\"\n}"
+            },
+            "url": {
+              "raw": "{{userServiceUrl}}/api/users",
+              "host": ["{{userServiceUrl}}"],
+              "path": ["api", "users"]
+            },
+            "description": "Run after P1 with same testUsername."
+          }
+        },
+        {
+          "name": "N5 - Duplicate email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 409 Conflict (duplicate email)', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"other_{{testUsername}}\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"SecurePass123\",\n  \"firstName\": \"Dup\",\n  \"lastName\": \"Email\"\n}"
+            },
+            "url": {
+              "raw": "{{userServiceUrl}}/api/users",
+              "host": ["{{userServiceUrl}}"],
+              "path": ["api", "users"]
+            },
+            "description": "Run after P1 with same testEmail."
+          }
+        },
+        {
+          "name": "N6 - Empty JSON body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{userServiceUrl}}/api/users",
+              "host": ["{{userServiceUrl}}"],
+              "path": ["api", "users"]
+            }
+          }
+        },
+        {
+          "name": "N7 - Get User not found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{userServiceUrl}}/api/users/999999999",
+              "host": ["{{userServiceUrl}}"],
+              "path": ["api", "users", "999999999"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

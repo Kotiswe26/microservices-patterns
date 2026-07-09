@@ -1,0 +1,56 @@
+<section class="orders-page">
+  <header class="page-header">
+    <div>
+      <h1>Order History</h1>
+      <p>Track status updates from Order, Payment, and Delivery services</p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <span class="spinner spinner--lg"></span>
+    </div>
+  } @else if (!orderList().length) {
+    <div class="empty-state">
+      <ui-icon name="receipt_long" size="lg" />
+      <p>No orders yet.</p>
+      <a class="btn btn--primary" routerLink="/catalog">Start shopping</a>
+    </div>
+  } @else {
+    <div class="card">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of orderList(); track order.id) {
+              <tr>
+                <td>{{ order.orderNumber }}</td>
+                <td>{{ order.items?.length || 0 }}</td>
+                <td>{{ order.totalAmount | currencyFormat }}</td>
+                <td>
+                  <span class="status-chip" [class]="statusClass(order.status)">
+                    {{ order.status | orderStatus }}
+                  </span>
+                </td>
+                <td>
+                  <a class="btn btn--ghost" [routerLink]="['/profile/orders', order.id]">
+                    Track
+                    <ui-icon name="chevron_right" />
+                  </a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</section>

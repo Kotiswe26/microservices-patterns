@@ -1,0 +1,18 @@
+# kind cluster for e-commerce local development
+# Create: kind create cluster --name e-commerce --config k8s/kind-config.yaml
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: e-commerce
+nodes:
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    extraPortMappings:
+      # Map host 9080 -> ingress controller (8080/8090 used by docker-compose)
+      - containerPort: 80
+        hostPort: 9080
+        protocol: TCP

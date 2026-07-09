@@ -1,0 +1,245 @@
+<section class="checkout-page">
+  <header class="page-header">
+    <div>
+      <h1>Checkout</h1>
+      <p>Shipping · Payment · Review</p>
+    </div>
+  </header>
+
+  @if (!cartSnapshot()) {
+    <div class="empty-state">
+      <ui-icon name="shopping_cart" size="lg" />
+      <h2>Your cart is empty</h2>
+      <p>Add products before checkout.</p>
+      <a class="btn btn--primary" routerLink="/catalog">Browse catalog</a>
+    </div>
+  } @else {
+    <nav class="stepper__nav" aria-label="Checkout steps">
+      <div
+        class="stepper__step"
+        [class.stepper__step--active]="currentStep() === 0"
+        [class.stepper__step--done]="currentStep() > 0"
+      >
+        <span>1</span> Shipping
+      </div>
+      <div
+        class="stepper__step"
+        [class.stepper__step--active]="currentStep() === 1"
+        [class.stepper__step--done]="currentStep() > 1"
+      >
+        <span>2</span> Payment
+      </div>
+      <div
+        class="stepper__step"
+        [class.stepper__step--active]="currentStep() === 2"
+      >
+        <span>3</span> Review
+      </div>
+    </nav>
+
+    @if (currentStep() === 0) {
+      <div class="stepper__panel">
+        <form [formGroup]="addressForm" class="step-content">
+          <div class="prefill-row">
+            <button type="button" class="btn btn--ghost" (click)="prefillFromProfile()">
+              <ui-icon name="person_pin_circle" />
+              Use profile address
+            </button>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field form-field--span-2">
+              <label class="form-label" for="ship-address">Street address</label>
+              <div class="form-row">
+                <input id="ship-address" class="form-input" formControlName="shippingAddress" autocomplete="street-address" />
+                <app-field-hint hint="Full street address where the order should be delivered." />
+              </div>
+              @if (showFieldError(addressForm.controls.shippingAddress)) {
+                <span class="form-error">{{ fieldError(addressForm.controls.shippingAddress, 'Street address') }}</span>
+              }
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="ship-city">City</label>
+              <div class="form-row">
+                <input id="ship-city" class="form-input" formControlName="shippingCity" autocomplete="address-level2" />
+                <app-field-hint hint="City or town for delivery." />
+              </div>
+              @if (showFieldError(addressForm.controls.shippingCity)) {
+                <span class="form-error">{{ fieldError(addressForm.controls.shippingCity, 'City') }}</span>
+              }
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="ship-state">State</label>
+              <div class="form-row">
+                <input id="ship-state" class="form-input" formControlName="shippingState" autocomplete="address-level1" />
+                <app-field-hint hint="State, province, or region." />
+              </div>
+              @if (showFieldError(addressForm.controls.shippingState)) {
+                <span class="form-error">{{ fieldError(addressForm.controls.shippingState, 'State') }}</span>
+              }
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="ship-postal">Postal code</label>
+              <div class="form-row">
+                <input id="ship-postal" class="form-input" formControlName="shippingPostalCode" autocomplete="postal-code" />
+                <app-field-hint hint="3–12 characters: letters, numbers, spaces, or hyphens." />
+              </div>
+              @if (showFieldError(addressForm.controls.shippingPostalCode)) {
+                <span class="form-error">{{ fieldError(addressForm.controls.shippingPostalCode, 'Postal code') }}</span>
+              }
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="ship-country">Country</label>
+              <div class="form-row">
+                <input id="ship-country" class="form-input" formControlName="shippingCountry" autocomplete="country-name" />
+                <app-field-hint hint="Country where the package will be shipped." />
+              </div>
+              @if (showFieldError(addressForm.controls.shippingCountry)) {
+                <span class="form-error">{{ fieldError(addressForm.controls.shippingCountry, 'Country') }}</span>
+              }
+            </div>
+          </div>
+
+          <div class="step-actions">
+            <button type="button" class="btn btn--primary" (click)="saveAddress()">Continue</button>
+          </div>
+        </form>
+      </div>
+    }
+
+    @if (currentStep() === 1) {
+      <div class="stepper__panel">
+        <form [formGroup]="paymentForm" class="step-content">
+          <p class="payment-note">
+            Mock payment gateway — card data is validated client-side only and never sent to the server.
+          </p>
+
+          <div class="form-field">
+            <label class="form-label" for="payment-method">Payment method</label>
+            <div class="form-row">
+              <select id="payment-method" class="form-select" formControlName="paymentMethod">
+                @for (method of paymentMethods; track method) {
+                  <option [value]="method">{{ method.replace('_', ' ') }}</option>
+                }
+              </select>
+              <app-field-hint hint="Choose how you want to pay for this order." />
+            </div>
+            @if (showFieldError(paymentForm.controls.paymentMethod)) {
+              <span class="form-error">{{ fieldError(paymentForm.controls.paymentMethod, 'Payment method') }}</span>
+            }
+          </div>
+
+          @if (paymentForm.controls.paymentMethod.value === 'CREDIT_CARD' || paymentForm.controls.paymentMethod.value === 'DEBIT_CARD') {
+            <div class="form-grid">
+              <div class="form-field form-field--span-2">
+                <label class="form-label" for="card-holder">Cardholder name</label>
+                <div class="form-row">
+                  <input id="card-holder" class="form-input" formControlName="cardHolder" autocomplete="cc-name" />
+                  <app-field-hint hint="Name exactly as printed on the card." />
+                </div>
+                @if (showFieldError(paymentForm.controls.cardHolder)) {
+                  <span class="form-error">{{ fieldError(paymentForm.controls.cardHolder, 'Cardholder name') }}</span>
+                }
+              </div>
+
+              <div class="form-field form-field--span-2">
+                <label class="form-label" for="card-number">Card number</label>
+                <div class="form-row">
+                  <input id="card-number" class="form-input" formControlName="cardNumber" inputmode="numeric" autocomplete="cc-number" />
+                  <app-field-hint hint="16 digits with no spaces or dashes." />
+                </div>
+                @if (showFieldError(paymentForm.controls.cardNumber)) {
+                  <span class="form-error">{{ fieldError(paymentForm.controls.cardNumber, 'Card number') }}</span>
+                }
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="card-expiry">Expiry (MM/YY)</label>
+                <div class="form-row">
+                  <input id="card-expiry" class="form-input" formControlName="expiry" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" />
+                  <app-field-hint hint="Expiration month and year, e.g. 09/28." />
+                </div>
+                @if (showFieldError(paymentForm.controls.expiry)) {
+                  <span class="form-error">{{ fieldError(paymentForm.controls.expiry, 'Expiry (MM/YY)') }}</span>
+                }
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="card-cvv">CVV</label>
+                <div class="form-row">
+                  <input id="card-cvv" class="form-input" formControlName="cvv" inputmode="numeric" autocomplete="cc-csc" />
+                  <app-field-hint hint="3 or 4 digit security code on your card." />
+                </div>
+                @if (showFieldError(paymentForm.controls.cvv)) {
+                  <span class="form-error">{{ fieldError(paymentForm.controls.cvv, 'CVV') }}</span>
+                }
+              </div>
+            </div>
+          }
+
+          <div class="step-actions">
+            <button type="button" class="btn btn--secondary" (click)="goBack()">Back</button>
+            <button type="button" class="btn btn--primary" (click)="savePayment()">Review order</button>
+          </div>
+        </form>
+      </div>
+    }
+
+    @if (currentStep() === 2) {
+      <div class="stepper__panel">
+        <div class="step-content review-grid">
+          <div class="card">
+            <div class="card__header">
+              <h2 class="card__title">Order summary</h2>
+            </div>
+            <div class="card__body review-body">
+              @for (item of cartSnapshot()!.items; track item.productId) {
+                <div class="review-row">
+                  <span>{{ item.productName }} × {{ item.quantity }}</span>
+                  <span>{{ item.price * item.quantity | currencyFormat }}</span>
+                </div>
+              }
+              <div class="divider"></div>
+              <div class="review-row review-row--total">
+                <span>Total</span>
+                <span>{{ cartSnapshot()!.totalPrice | currencyFormat }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__header">
+              <h2 class="card__title">Shipping to</h2>
+            </div>
+            <div class="card__body shipping-summary">
+              {{ addressForm.value.shippingAddress }}<br />
+              {{ addressForm.value.shippingCity }}, {{ addressForm.value.shippingState }}
+              {{ addressForm.value.shippingPostalCode }}<br />
+              {{ addressForm.value.shippingCountry }}
+            </div>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="btn btn--secondary" (click)="goBack()">Back</button>
+          <button
+            type="button"
+            class="btn btn--primary"
+            (click)="placeOrder()"
+            [disabled]="processing() || mockProcessing()"
+          >
+            @if (processing() || mockProcessing()) {
+              <span class="spinner spinner--sm"></span>
+            } @else {
+              Place order & pay
+            }
+          </button>
+        </div>
+      </div>
+    }
+  }
+</section>

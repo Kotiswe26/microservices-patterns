@@ -1,0 +1,41 @@
+.catalog-layout {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 16rem 1fr;
+    align-items: start;
+  }
+}
+
+.catalog-results {
+  min-width: 0;
+}
+
+.product-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+
+.loading-state {
+  display: grid;
+  place-items: center;
+  padding: 4rem 1rem;
+}
+
+.load-more {
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem 0;
+}
+
+.sentinel {
+  height: 1px;
+}
+
+.add-btn {
+  flex: 1;
+  min-width: 0;
+}

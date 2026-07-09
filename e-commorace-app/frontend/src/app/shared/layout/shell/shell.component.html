@@ -1,0 +1,91 @@
+<div class="shell">
+  @if (drawerOpen() && isMobile()) {
+    <button type="button" class="shell__backdrop" (click)="closeDrawer()" aria-label="Close menu"></button>
+  }
+
+  <aside class="shell__drawer" [class.shell__drawer--open]="drawerOpen() && isMobile()">
+    <div class="shell__drawer-header">
+      <ui-icon name="shopping_bag" />
+      <span>CommerceRace</span>
+    </div>
+    <nav class="shell__drawer-nav">
+      @for (link of navLinks(); track link.path) {
+        <a
+          class="shell__nav-link"
+          [routerLink]="link.path"
+          routerLinkActive="shell__nav-link--active"
+          (click)="closeDrawer()"
+        >
+          <ui-icon [name]="link.icon" />
+          <span>{{ link.label }}</span>
+          @if (link.path === '/cart' && cartCount() > 0) {
+            <span class="badge-count">{{ cartCount() }}</span>
+          }
+        </a>
+      }
+      @if (isAdmin()) {
+        <a class="shell__nav-link" routerLink="/admin" routerLinkActive="shell__nav-link--active" (click)="closeDrawer()">
+          <ui-icon name="admin_panel_settings" />
+          <span>Admin</span>
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <div class="shell__main">
+    <header class="shell__header">
+      @if (isMobile()) {
+        <button type="button" class="btn btn--icon shell__menu-btn" (click)="toggleDrawer()" aria-label="Open menu">
+          <ui-icon name="menu" />
+        </button>
+      }
+
+      <a routerLink="/catalog" class="shell__brand">
+        <ui-icon name="shopping_bag" />
+        <span>CommerceRace</span>
+      </a>
+
+      <div class="shell__spacer"></div>
+
+      @if (!isMobile()) {
+        <nav class="shell__nav">
+          @for (link of navLinks(); track link.path) {
+            <a class="shell__nav-link" [routerLink]="link.path" routerLinkActive="shell__nav-link--active">
+              <ui-icon [name]="link.icon" />
+              <span>{{ link.label }}</span>
+              @if (link.path === '/cart' && cartCount() > 0) {
+                <span class="badge-count">{{ cartCount() }}</span>
+              }
+            </a>
+          }
+          @if (isAdmin()) {
+            <a class="shell__nav-link" routerLink="/admin" routerLinkActive="shell__nav-link--active">
+              <ui-icon name="admin_panel_settings" />
+              <span>Admin</span>
+            </a>
+          }
+        </nav>
+      }
+
+      <div class="shell__actions">
+        @if (isAuthenticated()) {
+          <span class="shell__user">{{ currentUser()?.firstName }}</span>
+          <button type="button" class="btn btn--icon" (click)="logout()" aria-label="Sign out">
+            <ui-icon name="logout" />
+          </button>
+        } @else {
+          <a routerLink="/auth/login" class="btn btn--secondary btn--sm">Sign In</a>
+        }
+      </div>
+    </header>
+
+    <main class="shell__content">
+      <router-outlet />
+    </main>
+
+    <footer class="shell__footer">
+      <span>© 2026 CommerceRace</span>
+      <span class="shell__footer-meta">Secure checkout · Microservices saga</span>
+    </footer>
+  </div>
+</div>

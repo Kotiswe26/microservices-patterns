@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: splunk-secret
+  namespace: e-commerce
+type: Opaque
+stringData:
+  password: "Changeme123!"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: splunk-config
+  namespace: e-commerce
+data:
+  SPLUNK_HEC_TOKEN: "ecommerce-hec-dev-change-in-prod"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: splunk-defaults
+  namespace: e-commerce
+data:
+  default.yml: |
+    splunk:
+      hec:
+        enable: true
+        ssl: false
+        port: 8088
+        token: ecommerce-hec-dev-change-in-prod
+      conf:
+        indexes:
+          ecommerce:
+            homePath: $SPLUNK_DB/ecommerce/db
+            coldPath: $SPLUNK_DB/ecommerce/colddb
+            thawedPath: $SPLUNK_DB/ecommerce/thaweddb
+        inputs:
+          http:
+            hec:
+              disabled: false
+              enableSSL: 0
+              port: 8088
+              index: ecommerce
